@@ -1,0 +1,7 @@
+<?php
+require __DIR__.'/config/database.php'; require __DIR__.'/config/auth.php';
+if (!empty($_SESSION['user'])) { header('Location: index.php'); exit; }
+$error='';
+if ($_SERVER['REQUEST_METHOD']==='POST') { $u=trim($_POST['username']??''); $p=$_POST['password']??''; $s=$pdo->prepare('SELECT * FROM users WHERE username=? LIMIT 1'); $s->execute([$u]); $user=$s->fetch(); if($user && password_verify($p,$user['password'])) { session_regenerate_id(true); $_SESSION['user']=['id'=>$user['id'],'nama'=>$user['nama'],'role'=>$user['role']]; header('Location: index.php'); exit; } $error='Username atau password salah.'; }
+?>
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Login · Pustaka</title><link rel="stylesheet" href="assets/style.css"></head><body class="login-body"><main class="login-card"><div class="brand-mark">P</div><p class="eyebrow">PUSTAKA DIGITAL</p><h1>Selamat datang</h1><p class="muted">Masuk untuk mengelola perpustakaan sekolah.</p><?php if($error): ?><div class="alert error"><?=e($error)?></div><?php endif; ?><form method="post"><label>Username<input name="username" autocomplete="username" required autofocus></label><label>Password<input type="password" name="password" autocomplete="current-password" required></label><button class="btn primary full" type="submit">Masuk ke dashboard <span>→</span></button></form><p class="login-foot">Sistem Manajemen Perpustakaan · XI PPLG</p></main></body></html>
